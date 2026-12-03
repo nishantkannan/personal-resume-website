@@ -18,9 +18,12 @@ export function WorkExplorer({ skillGroups, company, roles, projectCategories, p
   const [selected, setSelected] = useState<SkillId | null>(null);
 
   // Projects grouped under their category headings; empty categories are left out.
+  // Hackathons get a section of their own after Projects.
   const groups = projectCategories
+    .filter((c) => c.id !== "hackathon")
     .map((c) => ({ ...c, items: projects.filter((p) => p.category === c.id) }))
     .filter((g) => g.items.length > 0);
+  const hackathons = projects.filter((p) => p.category === "hackathon");
 
   const skillName = useMemo(() => {
     const m = new Map<SkillId, string>();
@@ -64,6 +67,60 @@ export function WorkExplorer({ skillGroups, company, roles, projectCategories, p
         Show all
       </button>
     </div>
+  );
+
+  // Project names sit under a category heading (h3) in Projects, directly under the section in Hackathons.
+  const renderProject = (p: Project, i: number, Title: "h3" | "h4") => (
+    <article
+      key={p.id}
+      id={p.id}
+      className={`rounded-sm transition-opacity duration-200 ${i > 0 ? "mt-7 border-t border-line pt-7" : ""} ${
+        matches(p.skills) ? "opacity-100" : "opacity-35"
+      }`}
+    >
+      <ProjectVisual project={p} />
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <Title className="text-lg font-semibold">{p.name}</Title>
+        <span className="text-ink-soft">{p.date}</span>
+      </div>
+      {p.result && (
+        <p className="mt-3 inline-block rounded-sm bg-signal px-2 py-0.5 text-sm font-semibold text-on-signal">
+          {p.result}
+        </p>
+      )}
+      <p className="mt-3">{p.text}</p>
+      {p.stats && (
+        <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">
+          {p.stats.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse justify-end bg-surface px-3 py-2.5">
+              <dt className="mt-0.5 text-[0.75rem] leading-snug text-ink-soft">{s.label}</dt>
+              <dd className="text-xl font-semibold leading-tight">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Built with">
+        {p.skills.map((id) => (
+          <li
+            key={id}
+            className={`rounded-full border px-2.5 py-0.5 text-[0.8rem] ${
+              id === selected ? "border-contour bg-contour/10 text-ink" : "border-line text-ink-soft"
+            }`}
+          >
+            {skillName.get(id)}
+          </li>
+        ))}
+      </ul>
+      {p.href && (
+        <Link
+          href={p.href}
+          {...(p.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-contour px-5 py-2.5 text-[0.95rem] font-semibold text-bg transition-colors hover:bg-contour-strong"
+        >
+          {p.linkLabel ?? "View project"} <span aria-hidden="true">→</span>
+        </Link>
+      )}
+    </article>
   );
 
   return (
@@ -181,63 +238,23 @@ export function WorkExplorer({ skillGroups, company, roles, projectCategories, p
                 <span aria-hidden="true" className="h-0.5 flex-1 rounded-full bg-contour/30" />
               </div>
               <div className="mt-6 flex flex-col">
-                {group.items.map((p, i) => (
-                  <article
-                    key={p.id}
-                    id={p.id}
-                    className={`rounded-sm transition-opacity duration-200 ${i > 0 ? "mt-7 border-t border-line pt-7" : ""} ${
-                      matches(p.skills) ? "opacity-100" : "opacity-35"
-                    }`}
-                  >
-                    <ProjectVisual project={p} />
-                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <h4 className="text-lg font-semibold">{p.name}</h4>
-                      <span className="text-ink-soft">{p.date}</span>
-                    </div>
-                    {p.result && (
-                      <p className="mt-3 inline-block rounded-sm bg-signal px-2 py-0.5 text-sm font-semibold text-on-signal">
-                        {p.result}
-                      </p>
-                    )}
-                    <p className="mt-3">{p.text}</p>
-                    {p.stats && (
-                      <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">
-                        {p.stats.map((s) => (
-                          <div key={s.label} className="flex flex-col-reverse justify-end bg-surface px-3 py-2.5">
-                            <dt className="mt-0.5 text-[0.75rem] leading-snug text-ink-soft">{s.label}</dt>
-                            <dd className="text-xl font-semibold leading-tight">{s.value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                    <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Built with">
-                      {p.skills.map((id) => (
-                        <li
-                          key={id}
-                          className={`rounded-full border px-2.5 py-0.5 text-[0.8rem] ${
-                            id === selected ? "border-contour bg-contour/10 text-ink" : "border-line text-ink-soft"
-                          }`}
-                        >
-                          {skillName.get(id)}
-                        </li>
-                      ))}
-                    </ul>
-                    {p.href && (
-                      <Link
-                        href={p.href}
-                        {...(p.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="mt-5 inline-flex items-center gap-2 rounded-full bg-contour px-5 py-2.5 text-[0.95rem] font-semibold text-bg transition-colors hover:bg-contour-strong"
-                      >
-                        {p.linkLabel ?? "View project"} <span aria-hidden="true">→</span>
-                      </Link>
-                    )}
-                  </article>
-                ))}
+                {group.items.map((p, i) => renderProject(p, i, "h4"))}
               </div>
             </section>
           ))}
         </div>
       </section>
+
+      {hackathons.length > 0 && (
+        <section id="hackathons" aria-labelledby="hackathons-title" className="stop">
+          <div className="panel panel-wide">
+            <h2 id="hackathons-title" className="section-title">
+              Hackathons
+            </h2>
+            <div className="mt-8 flex flex-col">{hackathons.map((p, i) => renderProject(p, i, "h3"))}</div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

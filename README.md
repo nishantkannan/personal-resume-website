@@ -18,6 +18,18 @@ pip install -r requirements.txt
 python train.py
 ```
 
+## Data science project: fraud detection dashboard
+
+[`/projects/fraud-detection`](src/app/projects/fraud-detection/page.tsx) embeds the executive dashboard from [Fraud-Detection-Dashboard](https://github.com/nishantkannan/Fraud-Detection-Dashboard), a separate repo with the model and a React app. The built app lives in `public/embeds/fraud-dashboard/` and runs in a frame ([`FraudEmbed.tsx`](src/components/FraudEmbed.tsx)) that grows to fit its content and passes this site's theme through. The card's cover image is `public/projects/fraud-detection-cover.jpg`. To update both after retraining, in a checkout of that repo next to this one:
+
+```bash
+make train build
+rm -rf ../personal-resume-website/public/embeds/fraud-dashboard
+cp -R dashboard/dist ../personal-resume-website/public/embeds/fraud-dashboard
+```
+
+For a new cover, open the dashboard with `?cover&theme=light` in a 1200×600 window and save a screenshot over the JPG.
+
 ## Run it locally
 
 You need Node.js 20.9 or newer (`brew install node`). The version CI uses is pinned in `.nvmrc`.

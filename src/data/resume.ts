@@ -235,7 +235,7 @@ export const experience: { company: string; roles: Role[] } = {
 
 export type ProjectCategory = "ai" | "data-science" | "hackathon";
 
-/** Projects are grouped under these headings, in this order. */
+/** Projects are grouped under these headings, in this order. Hackathons get their own section. */
 export const projectCategories: { id: ProjectCategory; name: string }[] = [
   { id: "ai", name: "AI" },
   { id: "data-science", name: "Data science" },
@@ -248,6 +248,8 @@ export type Project = {
   name: string;
   /** Shorter name for the project's roadside sign in the 3D drive, when the full name is too long. */
   signName?: string;
+  /** Shorter result for the roadside sign, when the badge text is too long for it. */
+  signResult?: string;
   date: string;
   /** Short result shown as a badge. Leave out when there isn't one. */
   result?: string;
@@ -278,6 +280,25 @@ export const projects: Project[] = [
     image: {
       src: "/projects/neural-quest-home.jpg",
       alt: "Neural Quest's home screen: the game's logo over a colourful tower of eight floors on a floating island, with Echo the drone and New Game and Lesson Mode buttons.",
+      width: 1200,
+      height: 600,
+    },
+  },
+  {
+    id: "project-fraud",
+    category: "data-science",
+    name: "Credit card fraud detection",
+    signName: "Fraud model",
+    date: "Dec 2026",
+    result: "73% of fraudulent transactions flagged",
+    signResult: "73% of fraud flagged",
+    text: "Built a model that spots fraudulent credit card payments among nearly 285,000 transactions. To make sure it would hold up in the real world, I trained it on older payments and tested it only on newer ones it had never seen. It sends just 1 in every 930 payments for review, yet those alerts catch 73% of the fraud, and nearly 9 in 10 of them turn out to be real fraud. Under the hood it uses Python and gradient boosting, sets its alert level by weighing the cost of a review against the cost of missed fraud, and explains every alert. An interactive dashboard simulates the business impact: adjust the alert level and review costs to see how many frauds are stopped, how many customers are flagged by mistake, and the net savings.",
+    skills: ["python", "react", "typescript"],
+    href: "/projects/fraud-detection",
+    linkLabel: "Open the dashboard",
+    image: {
+      src: "/projects/fraud-detection-cover.jpg",
+      alt: "Fraud model summary: 54 of 74 frauds found in 56,746 payments, with 73% of frauds caught, 89% of alerts being fraud and a PR-AUC of 0.79, above a grid of every payment with caught frauds, missed frauds and false alarms marked.",
       width: 1200,
       height: 600,
     },
