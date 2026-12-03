@@ -12,6 +12,7 @@ import {
   ROUTE_LENGTH,
   STOP_U,
   besideRoad,
+  stopU,
   distanceToRoad,
   pointAt,
   rightAt,
@@ -179,14 +180,22 @@ const SEG = STOP_U[1] - STOP_U[0];
 /** Landmarks sit a little ahead of their stop, so they are in view when the car arrives. */
 const LEAD = SEG * 0.3;
 
-const BILLBOARD_U = highlights.map((_, k) => STOP_U[1] + LEAD * 1.3 + (k - (highlights.length - 1) / 2) * SEG * 0.14);
-const DISTRICT_U = skillGroups.map((_, g) => STOP_U[3] + LEAD * 0.5 - SEG * 0.3 + (g + 0.5) * ((SEG * 0.6) / skillGroups.length));
-const TOWER_U = [-1, 0, 1].map((j) => STOP_U[4] + LEAD + j * 0.017);
+const BILLBOARD_U = highlights.map((_, k) => stopU("results") + LEAD * 1.3 + (k - (highlights.length - 1) / 2) * SEG * 0.14);
+const DISTRICT_U = skillGroups.map((_, g) => stopU("skills") + LEAD * 0.5 - SEG * 0.3 + (g + 0.5) * ((SEG * 0.6) / skillGroups.length));
+const TOWER_U = [-1, 0, 1].map((j) => stopU("experience") + LEAD + j * 0.017);
 
 /** Projects in the order the page lists them (by category), one roadside sign each. */
 const SIGN_PROJECTS = projectCategories.flatMap((c) => projects.filter((p) => p.category === c.id));
-/** The signs start a little past the Projects stop, 16 m apart so they don't hide each other. */
-const PROJECT_SIGN_U = SIGN_PROJECTS.map((_, k) => STOP_U[5] + (16 + k * 16) / ROUTE_LENGTH);
+/** Project signs start a little past the Projects stop and hackathon signs past the Hackathons
+ *  stop, 16 m apart so they don't hide each other. */
+const PROJECT_SIGN_U = (() => {
+  let k = 0, h = 0;
+  return SIGN_PROJECTS.map((p) =>
+    p.category === "hackathon"
+      ? stopU("hackathons") + (16 + h++ * 16) / ROUTE_LENGTH
+      : stopU("projects") + (16 + k++ * 16) / ROUTE_LENGTH,
+  );
+})();
 /** The podium (for a placed result) stands just past the last sign. */
 const PODIUM_U = PROJECT_SIGN_U[PROJECT_SIGN_U.length - 1] + 0.004;
 
@@ -199,10 +208,10 @@ const ZONES: Zone[] = [
   ...PROJECT_SIGN_U.map((u) => ({ ...besideRoad(u, 9.5), r: 4.5 })),
   // Keep the line of sight from the road to each project sign clear of street trees.
   ...PROJECT_SIGN_U.map((u) => ({ ...besideRoad(u - 7 / ROUTE_LENGTH, 8), r: 4.5 })),
-  { ...besideRoad(STOP_U[2], 18), r: 15 },
+  { ...besideRoad(stopU("about"), 18), r: 15 },
   { ...besideRoad(PODIUM_U, 16), r: 13 },
-  { ...besideRoad(STOP_U[6] + LEAD, 20), r: 18 },
-  { ...besideRoad(STOP_U[7] + 0.022, 9), r: 13 },
+  { ...besideRoad(stopU("education") + LEAD, 20), r: 18 },
+  { ...besideRoad(stopU("contact") + 0.022, 9), r: 13 },
 ];
 
 function inZone(x: number, z: number, pad = 0) {
@@ -218,7 +227,7 @@ function genBuildings(lite: boolean): Building[] {
   const out: Building[] = [];
   const step = 7.5 / ROUTE_LENGTH;
   const rows = lite ? [0] : [0, 1];
-  const districtStart = STOP_U[3] + LEAD * 0.5 - SEG * 0.3;
+  const districtStart = stopU("skills") + LEAD * 0.5 - SEG * 0.3;
   const districtSpan = (SEG * 0.6) / skillGroups.length;
   for (let u = 0; u <= 1; u += step) {
     for (const side of [-1, 1]) {
@@ -353,7 +362,7 @@ function Trees({ look, lite }: { look: Look; lite: boolean }) {
       }
     }
     // A small park at the About stop.
-    const park = besideRoad(STOP_U[2], 18);
+    const park = besideRoad(stopU("about"), 18);
     for (let i = 0; i < (lite ? 8 : 16); i++) {
       out.push({ x: park.x + (rnd() - 0.5) * 22, z: park.z + (rnd() - 0.5) * 22, s: 1 + rnd() * 0.7 });
     }
@@ -443,8 +452,8 @@ function Road({ look }: { look: Look }) {
   }, [dashCount]);
 
   // Start line just past the first stop.
-  const start = pointAt(STOP_U[0] + 0.006);
-  const startYaw = yawAt(STOP_U[0] + 0.006);
+  const start = pointAt(stopU("top") + 0.006);
+  const startYaw = yawAt(stopU("top") + 0.006);
 
   return (
     <group>
@@ -592,7 +601,7 @@ function Landmarks({ look, tod, skillGroup }: { look: Look; tod: Tod; skillGroup
     const projectSigns = SIGN_PROJECTS.map((p) =>
       signTexture(800, 300, panel, [
         { text: p.signName ?? p.name.replace("Caterpillar ", ""), size: 62, color: ink, weight: 700, display: true },
-        { text: p.result ?? p.date, size: 52, color: "#e3a81b", weight: 600 },
+        { text: p.signResult ?? p.result ?? p.date, size: 52, color: "#e3a81b", weight: 600 },
       ]),
     );
     const campus = signTexture(900, 300, panel, [
@@ -618,7 +627,7 @@ function Landmarks({ look, tod, skillGroup }: { look: Look; tod: Tod; skillGroup
   const base = night ? 0.55 : 0.12;
 
   // Gantry over the road at the start.
-  const gU = STOP_U[0] + 0.014;
+  const gU = stopU("top") + 0.014;
   const gP = pointAt(gU);
   const gantryRef = useRef<THREE.Group>(null);
   useLayoutEffect(() => {
@@ -626,7 +635,7 @@ function Landmarks({ look, tod, skillGroup }: { look: Look; tod: Tod; skillGroup
   }, [gU]);
 
   const towerHeights = [20, 32, 46];
-  const ringP = pointAt(STOP_U[7]);
+  const ringP = pointAt(stopU("contact"));
 
   return (
     <group>
@@ -741,7 +750,7 @@ function Landmarks({ look, tod, skillGroup }: { look: Look; tod: Tod; skillGroup
       })()}
 
       {(() => {
-        const u = STOP_U[6] + LEAD;
+        const u = stopU("education") + LEAD;
         const yaw = yawAt(u);
         const blocks: [number, number, number, number][] = [
           [-8, 22, 16, 7],
@@ -764,7 +773,7 @@ function Landmarks({ look, tod, skillGroup }: { look: Look; tod: Tod; skillGroup
         );
       })()}
 
-      <SignBoard u={STOP_U[7] + 0.022} side={9} height={2.4} size={[6, 2.25]} texture={tex.destination} glow={night ? 0.7 : 0.2} />
+      <SignBoard u={stopU("contact") + 0.022} side={9} height={2.4} size={[6, 2.25]} texture={tex.destination} glow={night ? 0.7 : 0.2} />
       <mesh position={[ringP.x, 0.07, ringP.z]} rotation-x={-Math.PI / 2}>
         <ringGeometry args={[3.2, 3.7, 48]} />
         <meshBasicMaterial color="#e3a81b" transparent opacity={0.85} />

@@ -15,6 +15,7 @@ export const STOP_IDS = [
   "skills",
   "experience",
   "projects",
+  "hackathons",
   "education",
   "contact",
 ] as const;
@@ -26,6 +27,7 @@ export const STOP_LABELS = [
   "Skills",
   "Experience",
   "Projects",
+  "Hackathons",
   "Education",
   "Contact",
 ] as const;
@@ -34,6 +36,11 @@ const N_STOPS = STOP_IDS.length;
 
 /** Where each stop sits along the road. Leaves a little road before the first and after the last. */
 export const STOP_U = STOP_IDS.map((_, i) => 0.04 + (i * 0.9) / (N_STOPS - 1));
+
+export type StopId = (typeof STOP_IDS)[number];
+
+/** Position of a stop by name, so landmarks stay with their section when stops are added. */
+export const stopU = (id: StopId) => STOP_U[STOP_IDS.indexOf(id)];
 
 export const ROAD_HALF = 5;
 

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built apps copied in from other repos (e.g. the fraud dashboard), linted where they're written.
+    "public/embeds/**",
   ]),
 ]);
 
